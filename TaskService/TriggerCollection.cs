@@ -359,16 +359,20 @@ namespace Microsoft.Win32.TaskScheduler
 		{
 			if (trigger == null)
 				throw new ArgumentNullException(nameof(trigger));
-			if (index >= Count)
+			if (index < 0 || index > Count)
 				throw new ArgumentOutOfRangeException(nameof(index));
 
 			var pushItems = new Trigger[Count - index];
-			CopyTo(index, pushItems, 0, Count - index);
-			for (var j = Count - 1; j >= index; j--)
-				RemoveAt(j);
+			if (Count != index)
+			{
+				CopyTo(index, pushItems, 0, Count - index);
+				for (var j = Count - 1; j >= index; j--)
+					RemoveAt(j);
+			}
 			Add(trigger);
-			foreach (var t in pushItems)
-				Add(t);
+			if (Count != index)
+				for (var k = 0; k < pushItems.Length; k++)
+					Add(pushItems[k]);
 		}
 
 		/// <summary>Removes the first occurrence of a specific object from the <see cref="ICollection{T}"/>.</summary>
