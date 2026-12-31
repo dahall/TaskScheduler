@@ -1,4 +1,4 @@
-﻿using JetBrains.Annotations;
+using JetBrains.Annotations;
 using Microsoft.Win32.TaskScheduler.V1Interop;
 using Microsoft.Win32.TaskScheduler.V2Interop;
 using System;
@@ -986,7 +986,7 @@ namespace Microsoft.Win32.TaskScheduler
 		internal const SecurityInfos defaultSecurityInfosSections = SecurityInfos.Owner | SecurityInfos.Group | SecurityInfos.DiscretionaryAcl;
 		internal ITask v1Task;
 
-		private static readonly int osLibMinorVer = GetOSLibraryMinorVersion();
+		private static int osLibMinorVer => GetOSLibraryMinorVersion();
 		private static readonly DateTime v2InvalidDate = new DateTime(1899, 12, 30);
 		private readonly IRegisteredTask v2Task;
 		private TaskDefinition myTD;

@@ -1,4 +1,4 @@
-﻿using JetBrains.Annotations;
+using JetBrains.Annotations;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -82,6 +82,7 @@ namespace Microsoft.Win32.TaskScheduler
 		[ThreadStatic]
 		private static TaskService instance;
 		private static Version osLibVer;
+		private static volatile Version libraryVersion;
 
 		internal V1Interop.ITaskScheduler v1TaskScheduler;
 		internal V2Interop.ITaskService v2TaskService;
@@ -240,7 +241,28 @@ namespace Microsoft.Win32.TaskScheduler
 		/// </list>
 		/// </remarks>
 		[Browsable(false)]
-		public static Version LibraryVersion { get; } = Instance.HighestSupportedVersion;
+		public static Version LibraryVersion
+		{
+			get
+			{
+				var version = libraryVersion;
+				if (version is null)
+				{
+					if (!LibraryIsV2)
+					{
+						version = TaskServiceVersion.V1_1;
+					}
+					else
+					{
+						// Probe outside type initialization so a connection failure can be retried.
+						using var service = new TaskService();
+						version = service.HighestSupportedVersion;
+					}
+					libraryVersion = version;
+				}
+				return version;
+			}
+		}
 
 		/// <summary>
 		/// Gets or sets a value indicating whether to allow tasks from later OS versions with new properties to be retrieved as read only tasks.
@@ -937,11 +959,14 @@ namespace Microsoft.Win32.TaskScheduler
 						}
 						else
 							targetServer = null;
+						var isLocal = targetServer is null;
 						v2TaskService.Connect(targetServer, userName, userDomain, UserPasswordPlainText);
 						targetServer = v2TaskService.TargetServer;
 						userName = v2TaskService.ConnectedUser;
 						userDomain = v2TaskService.ConnectedDomain;
 						maxVer = GetV2Version();
+						if (isLocal && libraryVersion is null)
+							libraryVersion = maxVer;
 					}
 					else
 					{
