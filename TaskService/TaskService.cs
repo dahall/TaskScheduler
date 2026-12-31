@@ -187,8 +187,15 @@ namespace Microsoft.Win32.TaskScheduler
 			{
 				if (instance is null)
 				{
-					instance = new TaskService();
-					instance.ServiceDisconnected += Instance_ServiceDisconnected;
+					try
+					{
+						instance = new TaskService();
+						instance.ServiceDisconnected += Instance_ServiceDisconnected;
+					}
+					catch
+					{
+						instance = null;
+					}
 				}
 				return instance;
 			}
