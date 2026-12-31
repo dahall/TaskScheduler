@@ -248,16 +248,7 @@ namespace Microsoft.Win32.TaskScheduler
 				var version = libraryVersion;
 				if (version is null)
 				{
-					if (!LibraryIsV2)
-					{
-						version = TaskServiceVersion.V1_1;
-					}
-					else
-					{
-						// Probe outside type initialization so a connection failure can be retried.
-						using var service = new TaskService();
-						version = service.HighestSupportedVersion;
-					}
+					version = !LibraryIsV2 ? TaskServiceVersion.V1_1 : Instance?.HighestSupportedVersion ?? TaskServiceVersion.V1_2;
 					libraryVersion = version;
 				}
 				return version;
