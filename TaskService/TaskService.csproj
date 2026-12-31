@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net45;net48;net6.0-windows;net7.0-windows;net8.0-windows;net9.0-windows;netstandard2.0;netstandard2.1;netcoreapp3.1</TargetFrameworks>
+    <TargetFrameworks>net45;net48;net6.0-windows;net7.0-windows;net8.0-windows;net9.0-windows;net10.0-windows;net11.0-windows;netstandard2.0;netstandard2.1;netcoreapp3.1</TargetFrameworks>
     <AssemblyName>Microsoft.Win32.TaskScheduler</AssemblyName>
     <RootNamespace>Microsoft.Win32.TaskScheduler</RootNamespace>
     <PackageId>TaskScheduler</PackageId>
@@ -27,11 +27,11 @@
     <Reference Include="System.IO.Compression" />
   </ItemGroup>
   <ItemGroup Condition=" $(TargetFramework.StartsWith('netstandard')) ">
-    <PackageReference Include="System.Reflection" Version="4.3.0" />
+    <!--<PackageReference Include="System.Reflection" Version="4.3.0" />
     <PackageReference Include="System.Runtime.Serialization.Formatters" Version="4.3.0" />
+    <PackageReference Include="System.Xml.XmlSerializer" Version="4.3.0" />-->
     <PackageReference Include="System.Security.Permissions" Version="8.0.0" />
     <PackageReference Include="System.Security.Principal.Windows" Version="5.0.0" />
-    <PackageReference Include="System.Xml.XmlSerializer" Version="4.3.0" />
   </ItemGroup>
   <ItemGroup Condition=" !$(TargetFramework.StartsWith('net4')) " >
     <PackageReference Include="Microsoft.Win32.Registry" Version="5.0.0" />
@@ -39,24 +39,38 @@
   </ItemGroup>
   <!-- Add EventLog reference based on OS for all versions other than .NET 4.x -->
   <Choose>
+    <When Condition=" $(TargetFramework.StartsWith('net11')) ">
+      <ItemGroup>
+        <PackageReference Include="System.Diagnostics.EventLog" Version="11.0.1" />
+      </ItemGroup>
+    </When>
+    <When Condition=" $(TargetFramework.StartsWith('net10')) ">
+      <ItemGroup>
+        <PackageReference Include="System.Diagnostics.EventLog" Version="10.0.16" />
+      </ItemGroup>
+    </When>
     <When Condition=" $(TargetFramework.StartsWith('net9')) ">
       <ItemGroup>
-        <PackageReference Include="System.Diagnostics.EventLog" Version="9.0.2" />
+        <PackageReference Include="System.Diagnostics.EventLog" Version="9.0.23" />
+        <PackageReference Include="System.IO.Hashing" Version="9.0.23" />
       </ItemGroup>
     </When>
     <When Condition=" $(TargetFramework.StartsWith('net8')) ">
       <ItemGroup>
-        <PackageReference Include="System.Diagnostics.EventLog" Version="8.0.1" />
+        <PackageReference Include="System.Diagnostics.EventLog" Version="8.0.2" />
+        <PackageReference Include="System.IO.Hashing" Version="8.0.2" />
       </ItemGroup>
     </When>
     <When Condition=" $(TargetFramework.StartsWith('net7')) ">
       <ItemGroup>
         <PackageReference Include="System.Diagnostics.EventLog" Version="7.0.0" />
+        <PackageReference Include="System.IO.Hashing" Version="7.0.0" />
       </ItemGroup>
     </When>
     <When Condition=" !$(TargetFramework.StartsWith('net4')) " >
       <ItemGroup>
         <PackageReference Include="System.Diagnostics.EventLog" Version="6.0.0" />
+        <PackageReference Include="System.IO.Hashing" Version="6.0.0" />
       </ItemGroup>
     </When>
   </Choose>
@@ -74,6 +88,6 @@
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Update="Microsoft.SourceLink.GitHub" Version="8.0.0" />
+    <PackageReference Update="Microsoft.SourceLink.GitHub" Version="11.0.101" />
   </ItemGroup>
 </Project>

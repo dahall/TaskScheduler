@@ -2,7 +2,7 @@
   <PropertyGroup>
     <ImportWindowsDesktopTargets>true</ImportWindowsDesktopTargets>
     <UseWindowsForms>true</UseWindowsForms>
-    <TargetFrameworks>net45;net48;net6.0-windows;net7.0-windows;net8.0-windows;net9.0-windows;netcoreapp3.1</TargetFrameworks>
+    <TargetFrameworks>net45;net48;net6.0-windows;net7.0-windows;net8.0-windows;net9.0-windows;net10.0-windows;net11.0-windows;netcoreapp3.1</TargetFrameworks>
     <!--<TargetFrameworks>net45;net48;net6.0-windows;net7.0-windows;net8.0-windows;netcoreapp3.1</TargetFrameworks>-->
     <AssemblyName>Microsoft.Win32.TaskSchedulerEditor</AssemblyName>
     <RootNamespace>Microsoft.Win32.TaskScheduler</RootNamespace>
@@ -11,6 +11,7 @@
     <Description>Provides localizable UI elements for editing classes in the TaskScheduler library.</Description>
     <PackageTags>task;interop;taskscheduler;UI;editor</PackageTags>
     <PackageReadmeFile>TaskEditor.md</PackageReadmeFile>
+    <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
   </PropertyGroup>
   <ItemGroup>
     <None Include="TaskEditor.md" Pack="true" PackagePath="\" />
@@ -89,6 +90,6 @@
     <PackageReference Include="Tulpep.ActiveDirectoryObjectPicker" Version="3.0.11" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Update="Microsoft.SourceLink.GitHub" Version="8.0.0" />
+    <PackageReference Update="Microsoft.SourceLink.GitHub" Version="11.0.101" />
   </ItemGroup>
 </Project>

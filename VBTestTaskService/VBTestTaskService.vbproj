@@ -3,9 +3,10 @@
     <OutputType>WinExe</OutputType>
     <StartupObject>VBTestTaskService.Module1</StartupObject>
     <MyType>WindowsFormsWithCustomSubMain</MyType>
-    <TargetFramework>net6.0-windows</TargetFramework>
+    <TargetFramework>net6.0-windows7.0</TargetFramework>
     <OutputPath>bin\$(Configuration)\</OutputPath>
     <DocumentationFile />
+    <UseWindowsForms>True</UseWindowsForms>
   </PropertyGroup>
   <ItemGroup>
     <Import Include="Microsoft.VisualBasic" />
