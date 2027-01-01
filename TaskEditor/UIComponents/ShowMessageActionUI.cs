@@ -10,6 +10,7 @@ internal partial class ShowMessageActionUI : UserControl, IActionHandler
 
 	public event EventHandler KeyValueChanged;
 
+#pragma warning disable WFO2000
 	[System.ComponentModel.Browsable(false), System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
 	public Action Action
 	{
@@ -21,6 +22,7 @@ internal partial class ShowMessageActionUI : UserControl, IActionHandler
 			msgMsgText.Text = ma.MessageBody;
 		}
 	}
+#pragma warning restore WFO2000
 
 	public bool CanValidate => msgMsgText.TextLength > 0;
 

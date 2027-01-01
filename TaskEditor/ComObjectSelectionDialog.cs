@@ -60,6 +60,9 @@ public partial class ComObjectSelectionDialog :
 
 	/// <summary>Raises the <see cref="E:System.Windows.Forms.Form.Closing" /> event.</summary>
 	/// <param name="e">A <see cref="T:System.ComponentModel.CancelEventArgs" /> that contains the event data.</param>
+#if NET10_0_OR_GREATER
+	[Obsolete("Use OnFormClosing instead.")]
+#endif
 	protected override void OnClosing(CancelEventArgs e)
 	{
 		backgroundWorker1.CancelAsync();
@@ -91,7 +94,11 @@ public partial class ComObjectSelectionDialog :
 		{
 			o = Activator.CreateInstance(Type.GetTypeFromCLSID(clsid, false));
 			iu = Marshal.GetIUnknownForObject(o);
+#if NET9_0_OR_GREATER
+			return 0 == Marshal.QueryInterface(iu, in iGuid, out ppv);
+#else
 			return 0 == Marshal.QueryInterface(iu, ref iGuid, out ppv);
+#endif
 		}
 		catch
 		{

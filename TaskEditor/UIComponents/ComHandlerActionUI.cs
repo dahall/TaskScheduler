@@ -44,6 +44,7 @@ internal partial class ComHandlerActionUI : UserControl, IActionHandler
 
 	public event EventHandler KeyValueChanged;
 
+#pragma warning disable WFO2000
 	[Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
 	public Action Action
 	{
@@ -55,6 +56,7 @@ internal partial class ComHandlerActionUI : UserControl, IActionHandler
 			comDataText.Text = ca.Data;
 		}
 	}
+#pragma warning restore WFO2000
 
 	public bool CanValidate => ComCLSID != Guid.Empty;
 
