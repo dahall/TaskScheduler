@@ -8,7 +8,7 @@ namespace Microsoft.Win32.TaskScheduler
 		/// <summary>Initial call for a Fluent model of creating a task.</summary>
 		/// <param name="path">The path of the program to run.</param>
 		/// <returns>An <see cref="Fluent.ActionBuilder"/> instance.</returns>
-		public Fluent.ActionBuilder Execute([NotNull] string path) => new Fluent.ActionBuilder(new Fluent.BuilderInfo(this), path);
+		public Fluent.ActionBuilder Execute([NotNull] string path) => new(new Fluent.BuilderInfo(this), path);
 	}
 
 	namespace Fluent
@@ -21,31 +21,31 @@ namespace Microsoft.Win32.TaskScheduler
 
 			/// <summary>Adds a trigger that executes at logon of all users.</summary>
 			/// <returns><see cref="TriggerBuilder"/> instance.</returns>
-			public TriggerBuilder AtLogon() => new TriggerBuilder(tb, TaskTriggerType.Logon);
+			public TriggerBuilder AtLogon() => new(tb, TaskTriggerType.Logon);
 
 			/// <summary>Adds a trigger that executes at logon of a specific user.</summary>
 			/// <param name="userId">The user id.</param>
 			/// <returns><see cref="TriggerBuilder"/> instance.</returns>
 			public TriggerBuilder AtLogonOf(string userId)
 			{
-				var b = new TriggerBuilder(tb, TaskTriggerType.Logon);
+				TriggerBuilder b = new(tb, TaskTriggerType.Logon);
 				((LogonTrigger)b.trigger).UserId = userId;
 				return b;
 			}
 
 			/// <summary>Adds a trigger that executes at task registration.</summary>
 			/// <returns><see cref="TriggerBuilder"/> instance.</returns>
-			public TriggerBuilder AtTaskRegistration() => new TriggerBuilder(tb, TaskTriggerType.Registration);
+			public TriggerBuilder AtTaskRegistration() => new(tb, TaskTriggerType.Registration);
 
 			/// <summary>Adds a trigger that executes every day or week.</summary>
 			/// <param name="num">The interval of days or weeks.</param>
 			/// <returns><see cref="IntervalTriggerBuilder"/> instance.</returns>
-			public IntervalTriggerBuilder Every(short num) => new IntervalTriggerBuilder(tb, num);
+			public IntervalTriggerBuilder Every(short num) => new(tb, num);
 
 			/// <summary>Adds a trigger that executes monthly on specific days.</summary>
 			/// <param name="moy">The months of the year in which to run.</param>
 			/// <returns><see cref="MonthlyTriggerBuilder"/> instance.</returns>
-			public MonthlyTriggerBuilder InTheMonthOf(MonthsOfTheYear moy) => new MonthlyTriggerBuilder(tb, moy);
+			public MonthlyTriggerBuilder InTheMonthOf(MonthsOfTheYear moy) => new(tb, moy);
 
 			/// <summary>Adds a working directory to the <see cref="ExecAction"/>.</summary>
 			/// <param name="dir">The directory.</param>
@@ -59,26 +59,26 @@ namespace Microsoft.Win32.TaskScheduler
 			/// <summary>Adds a trigger that executes monthly on certain days of the week.</summary>
 			/// <param name="dow">The days of the week on which to run.</param>
 			/// <returns><see cref="MonthlyDOWTriggerBuilder"/> instance.</returns>
-			public MonthlyDOWTriggerBuilder OnAll(DaysOfTheWeek dow) => new MonthlyDOWTriggerBuilder(tb, dow);
+			public MonthlyDOWTriggerBuilder OnAll(DaysOfTheWeek dow) => new(tb, dow);
 
 			/// <summary>Adds a trigger that executes at system startup.</summary>
 			/// <returns><see cref="TriggerBuilder"/> instance.</returns>
-			public TriggerBuilder OnBoot() => new TriggerBuilder(tb, TaskTriggerType.Boot);
+			public TriggerBuilder OnBoot() => new(tb, TaskTriggerType.Boot);
 
 			/// <summary>Adds a trigger that executes once at a specific time.</summary>
 			/// <returns><see cref="TriggerBuilder"/> instance.</returns>
-			public TriggerBuilder Once() => new TriggerBuilder(tb, TaskTriggerType.Time);
+			public TriggerBuilder Once() => new(tb, TaskTriggerType.Time);
 
 			/// <summary>Adds a trigger that executes when system is idle.</summary>
 			/// <returns><see cref="TriggerBuilder"/> instance.</returns>
-			public TriggerBuilder OnIdle() => new TriggerBuilder(tb, TaskTriggerType.Idle);
+			public TriggerBuilder OnIdle() => new(tb, TaskTriggerType.Idle);
 
 			/// <summary>Adds a trigger that executes once at specified state change.</summary>
 			/// <param name="changeType">Type of the change.</param>
 			/// <returns><see cref="TriggerBuilder"/> instance.</returns>
 			public TriggerBuilder OnStateChange(TaskSessionStateChangeType changeType)
 			{
-				var b = new TriggerBuilder(tb, TaskTriggerType.SessionStateChange);
+				TriggerBuilder b = new(tb, TaskTriggerType.SessionStateChange);
 				((SessionStateChangeTrigger)b.trigger).StateChange = changeType;
 				return b;
 			}
@@ -101,7 +101,7 @@ namespace Microsoft.Win32.TaskScheduler
 			internal BaseBuilder(BuilderInfo taskBuilder) => tb = taskBuilder;
 
 			/// <summary>Transitions to settings syntax.</summary>
-			public SettingsBuilder When => new SettingsBuilder(tb);
+			public SettingsBuilder When => new(tb);
 
 			internal TaskDefinition TaskDef => tb.td;
 
@@ -130,17 +130,17 @@ namespace Microsoft.Win32.TaskScheduler
 
 			/// <summary>Specifies that an Every target uses days as the interval.</summary>
 			/// <returns><see cref="TriggerBuilder"/> instance.</returns>
-			public TriggerBuilder Days() => new TriggerBuilder(tb) { trigger = TaskDef.Triggers.Add(new DailyTrigger(interval)) };
+			public TriggerBuilder Days() => new(tb) { trigger = TaskDef.Triggers.Add(new DailyTrigger(interval)) };
 
 			/// <summary>Specifies that an Every target uses weeks as the interval.</summary>
 			/// <returns><see cref="WeeklyTriggerBuilder"/> instance.</returns>
-			public WeeklyTriggerBuilder Weeks() => new WeeklyTriggerBuilder(tb, interval);
+			public WeeklyTriggerBuilder Weeks() => new(tb, interval);
 		}
 
 		/// <summary>Fluent helper class. Not intended for use.</summary>
 		public class MonthlyDOWTriggerBuilder : BaseBuilder
 		{
-			private TriggerBuilder trb;
+			private readonly TriggerBuilder trb;
 
 			internal MonthlyDOWTriggerBuilder(BuilderInfo taskBuilder, DaysOfTheWeek dow)
 				: base(taskBuilder) => trb = new TriggerBuilder(taskBuilder, dow);
@@ -167,7 +167,7 @@ namespace Microsoft.Win32.TaskScheduler
 		/// <summary>Fluent helper class. Not intended for use.</summary>
 		public class MonthlyTriggerBuilder : BaseBuilder
 		{
-			private TriggerBuilder trb;
+			private readonly TriggerBuilder trb;
 
 			internal MonthlyTriggerBuilder(BuilderInfo taskBuilder, MonthsOfTheYear moy)
 				: base(taskBuilder) => trb = new TriggerBuilder(taskBuilder, moy);
@@ -474,7 +474,7 @@ namespace Microsoft.Win32.TaskScheduler
 			public TriggerBuilder On(DaysOfTheWeek dow)
 			{
 				((WeeklyTrigger)trigger).DaysOfWeek = dow;
-				return this as TriggerBuilder;
+				return this;
 			}
 		}
 

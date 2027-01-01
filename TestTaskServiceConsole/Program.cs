@@ -1,17 +1,16 @@
-﻿using System;
-using Microsoft.Win32.TaskScheduler;
+﻿using Microsoft.Win32.TaskScheduler;
+using System;
 
-namespace TestTaskServiceConsole
+namespace TestTaskServiceConsole;
+
+class Program
 {
-	class Program
+	static void Main(string[] args)
 	{
-		static void Main(string[] args)
-		{
-			Console.WriteLine("Root folder tasks:");
-			//using (var ts = new TaskService(null, forceV1: true))
-			var ts = TaskService.Instance;
-				foreach (var t in ts.RootFolder.EnumerateTasks())
-					Console.WriteLine(t.Name);
-		}
+		Console.WriteLine("Root folder tasks:");
+		//using (var ts = new TaskService(null, forceV1: true))
+		TaskService ts = TaskService.Instance;
+		foreach (Task t in ts.RootFolder.EnumerateTasks())
+			Console.WriteLine(t.Name);
 	}
 }

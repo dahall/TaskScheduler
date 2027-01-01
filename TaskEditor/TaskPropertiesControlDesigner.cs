@@ -2,84 +2,76 @@
 using System.ComponentModel.Design;
 using System.Windows.Forms.Design;
 
-namespace Microsoft.Win32.TaskScheduler.Design
+namespace Microsoft.Win32.TaskScheduler.Design;
+
+internal class TaskPropertiesControlDesigner : ControlDesigner
 {
-	internal class TaskPropertiesControlDesigner : ControlDesigner
+	private static readonly string[] propsToRemove = [ "AutoScrollOffset", "AutoSize", "AutoSizeMode", "BackColor",
+		"BackgroundImage", "BackgroundImageLayout", "ContextMenuStrip", "Cursor", "ForeColor", "UseWaitCursor", "Visible" ];
+
+	private DesignerActionListCollection actionList;
+
+	public override DesignerActionListCollection ActionLists
 	{
-		private static string[] propsToRemove = new string[] { "AutoScrollOffset", "AutoSize", "AutoSizeMode", "BackColor",
-			"BackgroundImage", "BackgroundImageLayout", "ContextMenuStrip", "Cursor", "ForeColor", "UseWaitCursor", "Visible" };
-
-		private DesignerActionListCollection actionList;
-
-		public override DesignerActionListCollection ActionLists
+		get
 		{
-			get
-			{
-				if (actionList == null)
-					actionList = new DesignerActionListCollection(new DesignerActionList[] { new InternalActionList(this) });
-				return actionList;
-			}
+			actionList ??= [with([new InternalActionList(this)])];
+			return actionList;
+		}
+	}
+
+	public override void Initialize(IComponent component)
+	{
+		base.Initialize(component);
+		DesignerActionService service = GetService(typeof(DesignerActionService)) as DesignerActionService;
+		service?.Remove(component);
+	}
+
+	protected override void PreFilterProperties(System.Collections.IDictionary properties)
+	{
+		base.PreFilterProperties(properties);
+		foreach (string p in propsToRemove)
+			if (properties.Contains(p))
+				properties.Remove(p);
+	}
+
+	internal class InternalActionList : DesignerActionList
+	{
+		public InternalActionList(TaskPropertiesControlDesigner ctrlDesigner) : base(ctrlDesigner.Component) => base.AutoShow = true;
+
+		public AvailableTaskTabs AvailableTabs
+		{
+			get => Control.AvailableTabs; set => SetProperty(nameof(AvailableTabs), value);
 		}
 
-		public override void Initialize(System.ComponentModel.IComponent component)
+		public bool Editable
 		{
-			base.Initialize(component);
-			DesignerActionService service = GetService(typeof(DesignerActionService)) as DesignerActionService;
-			if (service != null)
-				service.Remove(component);
+			get => Control.Editable; set => SetProperty(nameof(Editable), value);
 		}
 
-		protected override void PreFilterProperties(System.Collections.IDictionary properties)
+		public bool ShowErrors
 		{
-			base.PreFilterProperties(properties);
-			foreach (string p in propsToRemove)
-				if (properties.Contains(p))
-					properties.Remove(p);
+			get => Control.ShowErrors; set => SetProperty(nameof(ShowErrors), value);
 		}
 
-		internal class InternalActionList : DesignerActionList
+		private TaskPropertiesControl Control => Component as TaskPropertiesControl;
+
+		public override DesignerActionItemCollection GetSortedActionItems()
 		{
-			public InternalActionList(TaskPropertiesControlDesigner ctrlDesigner) : base(ctrlDesigner.Component)
-			{
-				base.AutoShow = true;
-			}
+			DesignerActionItemCollection col =
+			[
+				new DesignerActionHeaderItem("Behavior"),
+				new DesignerActionPropertyItem("AvailableTabs", "Displayed tabs:", "Behavior"),
+				new DesignerActionPropertyItem("Editable", "Editable:", "Behavior"),
+				new DesignerActionPropertyItem("ShowErrors", "Show errors:", "Behavior"),
+			];
+			return col;
+		}
 
-			public AvailableTaskTabs AvailableTabs
-			{
-				get { return Control.AvailableTabs; }
-				set { SetProperty("AvailableTabs", value); }
-			}
-
-			public bool Editable
-			{
-				get { return Control.Editable; }
-				set { SetProperty("Editable", value); }
-			}
-
-			public bool ShowErrors
-			{
-				get { return Control.ShowErrors; }
-				set { SetProperty("ShowErrors", value); }
-			}
-
-			private TaskPropertiesControl Control => Component as TaskPropertiesControl;
-
-			public override DesignerActionItemCollection GetSortedActionItems()
-			{
-				DesignerActionItemCollection col = new DesignerActionItemCollection();
-				col.Add(new DesignerActionHeaderItem("Behavior"));
-				col.Add(new DesignerActionPropertyItem("AvailableTabs", "Displayed tabs:", "Behavior"));
-				col.Add(new DesignerActionPropertyItem("Editable", "Editable:", "Behavior"));
-				col.Add(new DesignerActionPropertyItem("ShowErrors", "Show errors:", "Behavior"));
-				return col;
-			}
-
-			private void SetProperty(string propertyName, object value)
-			{
-				PropertyDescriptor property = TypeDescriptor.GetProperties(Control)[propertyName];
-				if (property != null)
-					property.SetValue(Control, value);
-			}
+		private void SetProperty(string propertyName, object value)
+		{
+			PropertyDescriptor property = TypeDescriptor.GetProperties(Control)[propertyName];
+			property?.SetValue(Control, value);
 		}
 	}
 }

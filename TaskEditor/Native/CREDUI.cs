@@ -10,10 +10,10 @@ namespace Microsoft.Win32
 	internal static partial class NativeMethods
 	{
 		internal const string CREDUI = "credui.dll";
-		private const int CRED_MAX_USERNAME_LENGTH = (256 + 1 + 256);
+		private const int CRED_MAX_USERNAME_LENGTH = 256 + 1 + 256;
 		private const int CREDUI_MAX_CAPTION_LENGTH = 128;
 		private const int CREDUI_MAX_MESSAGE_LENGTH = 32767;
-		private const int CREDUI_MAX_PASSWORD_LENGTH = (512 / 2);
+		private const int CREDUI_MAX_PASSWORD_LENGTH = 512 / 2;
 		private const int CREDUI_MAX_USERNAME_LENGTH = CRED_MAX_USERNAME_LENGTH;
 
 		public enum CredUIReturnCodes
@@ -101,24 +101,15 @@ namespace Microsoft.Win32
 		}
 
 		[StructLayout(LayoutKind.Sequential)]
-		public struct CREDUI_INFO
+		public struct CREDUI_INFO(IntPtr hwndOwner, string caption, string message, Bitmap banner)
 		{
-			private int cbSize;
-			public IntPtr hwndParent;
+			private readonly int cbSize = Marshal.SizeOf(typeof(CREDUI_INFO));
+			public IntPtr hwndParent = hwndOwner;
 			[MarshalAs(UnmanagedType.LPWStr)]
-			public string pszMessageText;
+			public string pszMessageText = message;
 			[MarshalAs(UnmanagedType.LPWStr)]
-			public string pszCaptionText;
-			public IntPtr hbmBanner;
-
-			public CREDUI_INFO(IntPtr hwndOwner, string caption, string message, Bitmap banner)
-			{
-				cbSize = Marshal.SizeOf(typeof(CREDUI_INFO));
-				hwndParent = hwndOwner;
-				pszCaptionText = caption;
-				pszMessageText = message;
-				hbmBanner = banner != null ? banner.GetHbitmap() : IntPtr.Zero;
-			}
+			public string pszCaptionText = caption;
+			public IntPtr hbmBanner = banner != null ? banner.GetHbitmap() : IntPtr.Zero;
 
 			public void Dispose()
 			{
@@ -197,22 +188,22 @@ namespace Microsoft.Win32
 			{
 				public SafeCoTaskMemString(string s) : base(Marshal.StringToCoTaskMemUni(s), h => { Marshal.ZeroFreeCoTaskMemUnicode(h); return true; }) { }
 				public SafeCoTaskMemString(SecureString s) : base(Marshal.SecureStringToCoTaskMemUnicode(s), h => { Marshal.ZeroFreeCoTaskMemUnicode(h); return true; }) { }
-				public SafeCoTaskMemString(int size) : base(Marshal.AllocCoTaskMem(size), h => { Marshal.ZeroFreeCoTaskMemUnicode(h); return true; }) { Size = size; }
+				public SafeCoTaskMemString(int size) : base(Marshal.AllocCoTaskMem(size), h => { Marshal.ZeroFreeCoTaskMemUnicode(h); return true; }) => Size = size;
 				public SecureString ToSecureString() => DangerousGetHandle().ToSecureString();
 				public int Size { get; } = -1;
 			}
 
 			public AuthenticationBuffer(string userName, string password)
 			{
-				var pUserName = new SafeCoTaskMemString(userName ?? "");
-				var pPassword = new SafeCoTaskMemString(password ?? "");
+				SafeCoTaskMemString pUserName = new(userName ?? "");
+				SafeCoTaskMemString pPassword = new(password ?? "");
 				Init(0, pUserName, pPassword);
 			}
 
 			public AuthenticationBuffer(SecureString userName, SecureString password)
 			{
-				var pUserName = new SafeCoTaskMemString(userName);
-				var pPassword = new SafeCoTaskMemString(password);
+				SafeCoTaskMemString pUserName = new(userName);
+				SafeCoTaskMemString pPassword = new(password);
 				Init(0, pUserName, pPassword);
 			}
 
@@ -240,9 +231,9 @@ namespace Microsoft.Win32
 
 			public void UnPack(bool decryptProtectedCredentials, out string userName, out string domainName, out string password)
 			{
-				var pUserName = new StringBuilder(CRED_MAX_USERNAME_LENGTH);
-				var pDomainName = new StringBuilder(CRED_MAX_USERNAME_LENGTH);
-				var pPassword = new StringBuilder(CREDUI_MAX_PASSWORD_LENGTH);
+				StringBuilder pUserName = new(CRED_MAX_USERNAME_LENGTH);
+				StringBuilder pDomainName = new(CRED_MAX_USERNAME_LENGTH);
+				StringBuilder pPassword = new(CREDUI_MAX_PASSWORD_LENGTH);
 				int userNameSize = pUserName.Capacity;
 				int domainNameSize = pDomainName.Capacity;
 				int passwordSize = pPassword.Capacity;
@@ -258,9 +249,9 @@ namespace Microsoft.Win32
 
 			public void UnPack(bool decryptProtectedCredentials, out SecureString userName, out SecureString domainName, out SecureString password)
 			{
-				var pUserName = new SafeCoTaskMemString(CRED_MAX_USERNAME_LENGTH);
-				var pDomainName = new SafeCoTaskMemString(CRED_MAX_USERNAME_LENGTH);
-				var pPassword = new SafeCoTaskMemString(CREDUI_MAX_PASSWORD_LENGTH);
+				SafeCoTaskMemString pUserName = new(CRED_MAX_USERNAME_LENGTH);
+				SafeCoTaskMemString pDomainName = new(CRED_MAX_USERNAME_LENGTH);
+				SafeCoTaskMemString pPassword = new(CREDUI_MAX_PASSWORD_LENGTH);
 				int userNameSize = pUserName.Size;
 				int domainNameSize = pDomainName.Size;
 				int passwordSize = pPassword.Size;
@@ -306,11 +297,11 @@ namespace System.Security
 
 		public static SecureString ToSecureString(this IntPtr p)
 		{
-			SecureString s = new SecureString();
+			SecureString s = new();
 			int i = 0;
 			while (true)
 			{
-				Char c = (Char)Marshal.ReadInt16(p, ((i++) * sizeof(Int16)));
+				Char c = (Char)Marshal.ReadInt16(p, i++ * sizeof(Int16));
 				if (c == '\u0000')
 					break;
 				s.AppendChar(c);
@@ -321,8 +312,8 @@ namespace System.Security
 
 		public static SecureString ToSecureString(this IntPtr p, int length)
 		{
-			SecureString s = new SecureString();
-			for (var i = 0; i < length; i++)
+			SecureString s = new();
+			for (int i = 0; i < length; i++)
 				s.AppendChar((Char)Marshal.ReadInt16(p, i * sizeof(Int16)));
 			s.MakeReadOnly();
 			return s;
@@ -330,8 +321,8 @@ namespace System.Security
 
 		public static SecureString ToSecureString(this string s)
 		{
-			SecureString ss = new SecureString();
-			foreach (var c in s)
+			SecureString ss = new();
+			foreach (char c in s)
 				ss.AppendChar(c);
 			ss.MakeReadOnly();
 			return ss;

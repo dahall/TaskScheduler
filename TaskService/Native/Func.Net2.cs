@@ -1,4 +1,4 @@
-#if (NET20)
+#if NET20
 namespace System
 {
 	/// <summary>Encapsulates a method that has one parameter and returns a value of the type specified by the TResult parameter.</summary>

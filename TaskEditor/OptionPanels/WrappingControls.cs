@@ -2,73 +2,65 @@
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace Microsoft.Win32.TaskScheduler.OptionPanels
+namespace Microsoft.Win32.TaskScheduler.OptionPanels;
+
+/// <summary>
+/// A check box that can wrap its text onto multiple lines as needed.
+/// </summary>
+internal class WrappingCheckBox : CheckBox
 {
-	/// <summary>
-	/// A check box that can wrap its text onto multiple lines as needed.
-	/// </summary>
-	internal class WrappingCheckBox : System.Windows.Forms.CheckBox
+	static Size MaxSize = new(Int32.MaxValue, Int32.MaxValue);
+	Size cachedSizeOfOneLineOfText = Size.Empty;
+
+	public WrappingCheckBox()
 	{
-		static Size MaxSize = new Size(Int32.MaxValue, Int32.MaxValue);
-		System.Drawing.Size cachedSizeOfOneLineOfText = System.Drawing.Size.Empty;
-
-		public WrappingCheckBox()
-		{
-			TextChanged += (o, e) => CacheTextSize();
-			FontChanged += (o, e) => CacheTextSize();
-		}
-
-		private void CacheTextSize()
-		{
-			cachedSizeOfOneLineOfText = TextRenderer.MeasureText(Text, Font, MaxSize, TextFormatFlags.WordBreak);
-		}
-
-		public override Size GetPreferredSize(Size proposedSize)
-		{
-			Size prefSize = base.GetPreferredSize(proposedSize);
-			if ((prefSize.Width > proposedSize.Width) && (!String.IsNullOrEmpty(Text) && !(proposedSize.Width.Equals(Int32.MaxValue) || proposedSize.Height.Equals(Int32.MaxValue))))
-			{
-				// we have the possiblility of wrapping... back out the single line of text
-				Size bordersAndPadding = prefSize - cachedSizeOfOneLineOfText;
-				// add back in the text size, subtract baseprefsize.width and 3 from proposed size width so they wrap properly
-				Size newConstraints = proposedSize - bordersAndPadding - new Size(3, 0);
-				prefSize = bordersAndPadding + TextRenderer.MeasureText(Text, Font, newConstraints, TextFormatFlags.WordBreak);
-			}
-			return prefSize;
-		}
+		TextChanged += (o, e) => CacheTextSize();
+		FontChanged += (o, e) => CacheTextSize();
 	}
 
-	internal class WrappingRadioButton : System.Windows.Forms.RadioButton
+	private void CacheTextSize() => cachedSizeOfOneLineOfText = TextRenderer.MeasureText(Text, Font, MaxSize, TextFormatFlags.WordBreak);
+
+	public override Size GetPreferredSize(Size proposedSize)
 	{
-		static Size MaxSize = new Size(Int32.MaxValue, Int32.MaxValue);
-		System.Drawing.Size cachedSizeOfOneLineOfText = System.Drawing.Size.Empty;
-
-		public WrappingRadioButton()
+		Size prefSize = base.GetPreferredSize(proposedSize);
+		if (prefSize.Width > proposedSize.Width && !String.IsNullOrEmpty(Text) && !(proposedSize.Width.Equals(Int32.MaxValue) || proposedSize.Height.Equals(Int32.MaxValue)))
 		{
-			TextChanged += (o, e) => CacheTextSize();
-			FontChanged += (o, e) => CacheTextSize();
+			// we have the possiblility of wrapping... back out the single line of text
+			Size bordersAndPadding = prefSize - cachedSizeOfOneLineOfText;
+			// add back in the text size, subtract baseprefsize.width and 3 from proposed size width so they wrap properly
+			Size newConstraints = proposedSize - bordersAndPadding - new Size(3, 0);
+			prefSize = bordersAndPadding + TextRenderer.MeasureText(Text, Font, newConstraints, TextFormatFlags.WordBreak);
 		}
+		return prefSize;
+	}
+}
 
-		private void CacheTextSize()
-		{
-			if (String.IsNullOrEmpty(Text))
-				cachedSizeOfOneLineOfText = System.Drawing.Size.Empty;
-			else
-				cachedSizeOfOneLineOfText = TextRenderer.MeasureText(Text, Font, MaxSize, TextFormatFlags.WordBreak);
-		}
+internal class WrappingRadioButton : RadioButton
+{
+	static Size MaxSize = new(Int32.MaxValue, Int32.MaxValue);
+	Size cachedSizeOfOneLineOfText = Size.Empty;
 
-		public override Size GetPreferredSize(Size proposedSize)
+	public WrappingRadioButton()
+	{
+		TextChanged += (o, e) => CacheTextSize();
+		FontChanged += (o, e) => CacheTextSize();
+	}
+
+	private void CacheTextSize() => cachedSizeOfOneLineOfText = String.IsNullOrEmpty(Text)
+			? Size.Empty
+			: TextRenderer.MeasureText(Text, Font, MaxSize, TextFormatFlags.WordBreak);
+
+	public override Size GetPreferredSize(Size proposedSize)
+	{
+		Size prefSize = base.GetPreferredSize(proposedSize);
+		if (prefSize.Width > proposedSize.Width && (!String.IsNullOrEmpty(Text) && !proposedSize.Width.Equals(Int32.MaxValue) || !proposedSize.Height.Equals(Int32.MaxValue)))
 		{
-			Size prefSize = base.GetPreferredSize(proposedSize);
-			if ((prefSize.Width > proposedSize.Width) && (!String.IsNullOrEmpty(Text) && !proposedSize.Width.Equals(Int32.MaxValue) || !proposedSize.Height.Equals(Int32.MaxValue)))
-			{
-				// we have the possiblility of wrapping... back out the single line of text
-				Size bordersAndPadding = prefSize - cachedSizeOfOneLineOfText;
-				// add back in the text size, subtract baseprefsize.width and 3 from proposed size width so they wrap properly
-				Size newConstraints = proposedSize - bordersAndPadding - new Size(3, 0);
-				prefSize = bordersAndPadding + TextRenderer.MeasureText(Text, Font, newConstraints, TextFormatFlags.WordBreak);
-			}
-			return prefSize;
+			// we have the possiblility of wrapping... back out the single line of text
+			Size bordersAndPadding = prefSize - cachedSizeOfOneLineOfText;
+			// add back in the text size, subtract baseprefsize.width and 3 from proposed size width so they wrap properly
+			Size newConstraints = proposedSize - bordersAndPadding - new Size(3, 0);
+			prefSize = bordersAndPadding + TextRenderer.MeasureText(Text, Font, newConstraints, TextFormatFlags.WordBreak);
 		}
+		return prefSize;
 	}
 }

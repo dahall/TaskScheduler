@@ -1,15 +1,14 @@
-﻿namespace Microsoft.Win32.TaskScheduler
-{
-	/// <summary>An item in a <see cref="System.Windows.Forms.ListControl"/>.</summary>
-	public class ListControlItem : TextValueItem<object>
-	{
-		/// <summary>Initializes a new instance of the <see cref="ListControlItem"/> class.</summary>
-		/// <param name="value">The value. The text value is the value of the <paramref name="value"/> ToString() method result.</param>
-		public ListControlItem(object value) : base(value) { }
+﻿namespace Microsoft.Win32.TaskScheduler;
 
-		/// <summary>Initializes a new instance of the <see cref="ListControlItem"/> class.</summary>
-		/// <param name="text">The text.</param>
-		/// <param name="value">The value.</param>
-		public ListControlItem(string text, object value = null) : base(text, value) { }
-	}
+/// <summary>An item in a <see cref="System.Windows.Forms.ListControl"/>.</summary>
+public class ListControlItem : TextValueItem<object>
+{
+	/// <summary>Initializes a new instance of the <see cref="ListControlItem"/> class.</summary>
+	/// <param name="value">The value. The text value is the value of the <paramref name="value"/> ToString() method result.</param>
+	public ListControlItem(object value) : base(value) { }
+
+	/// <summary>Initializes a new instance of the <see cref="ListControlItem"/> class.</summary>
+	/// <param name="text">The text.</param>
+	/// <param name="value">The value.</param>
+	public ListControlItem(string text, object value = null) : base(text, value) { }
 }

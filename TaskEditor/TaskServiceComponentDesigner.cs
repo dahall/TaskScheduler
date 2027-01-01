@@ -1,34 +1,31 @@
 ﻿using System.Collections;
-using System.ComponentModel;
 using System.ComponentModel.Design;
+using System.Reflection;
 
-namespace Microsoft.Win32.TaskScheduler.Design
+namespace Microsoft.Win32.TaskScheduler.Design;
+
+internal interface ITaskServiceAssignable
 {
-	internal interface ITaskServiceAssignable
-	{
-		TaskService TaskService { get; set; }
-	}
+	TaskService TaskService { get; set; }
+}
 
-	internal class TaskServiceComponentDesigner : ComponentDesigner
+internal class TaskServiceComponentDesigner : ComponentDesigner
+{
+	public override void InitializeNewComponent(IDictionary defaultValues)
 	{
-		public override void InitializeNewComponent(IDictionary defaultValues)
+		base.InitializeNewComponent(defaultValues);
+		IReferenceService refs = GetService(typeof(IReferenceService)) as IReferenceService;
+		object[] tsColl = refs?.GetReferences(typeof(TaskService));
+		System.Diagnostics.Debug.Assert(refs != null && tsColl != null && tsColl.Length > 0, "Designer couldn't find host, reference service, or existing TaskService.");
+		if (tsColl != null && tsColl.Length > 0)
 		{
-			base.InitializeNewComponent(defaultValues);
-			var refs = GetService(typeof(IReferenceService)) as IReferenceService;
-			var tsColl = refs?.GetReferences(typeof(TaskService));
-			System.Diagnostics.Debug.Assert(refs != null && tsColl != null && tsColl.Length > 0, "Designer couldn't find host, reference service, or existing TaskService.");
-			if (tsColl != null && tsColl.Length > 0)
+			TaskService ts = tsColl[0] as TaskService;
+			if (Component is ITaskServiceAssignable tsComp)
+				tsComp.TaskService = ts;
+			else
 			{
-				ITaskServiceAssignable tsComp = Component as ITaskServiceAssignable;
-				TaskService ts = tsColl[0] as TaskService;
-				if (tsComp != null)
-					tsComp.TaskService = ts;
-				else
-				{
-					var pi = Component.GetType().GetProperty("TaskService", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic, null, typeof(TaskService), System.Type.EmptyTypes, null);
-					if (pi != null)
-						pi.SetValue(Component, ts, null);
-				}
+				PropertyInfo pi = Component.GetType().GetProperty("TaskService", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, typeof(TaskService), System.Type.EmptyTypes, null);
+				pi?.SetValue(Component, ts, null);
 			}
 		}
 	}

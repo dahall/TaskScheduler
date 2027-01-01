@@ -2,59 +2,54 @@
 using System.ComponentModel;
 using System.Windows.Forms;
 
-namespace Microsoft.Win32.TaskScheduler.UIComponents
+namespace Microsoft.Win32.TaskScheduler.UIComponents;
+
+internal partial class BaseTriggerUI : UserControl, ITriggerHandler
 {
-	internal partial class BaseTriggerUI : UserControl, ITriggerHandler
+	protected bool isV2 = true;
+	protected bool onAssignment = false;
+	protected Trigger trigger;
+	private bool showStart = true;
+
+	public BaseTriggerUI() => InitializeComponent();
+
+	[Browsable(false), DefaultValue(null)]
+	public virtual Trigger Trigger
 	{
-		protected bool isV2 = true;
-		protected bool onAssignment = false;
-		protected Trigger trigger;
-		private bool showStart = true;
-
-		public BaseTriggerUI()
+		get => trigger;
+		set
 		{
-			InitializeComponent();
+			onAssignment = true;
+			trigger = value;
+			schedStartDatePicker.Value = trigger.StartBoundary;
 		}
+	}
 
-		[Browsable(false), DefaultValue(null)]
-		public virtual Trigger Trigger
+	[DefaultValue(true), Category("Behavior"), Description("Indicates whether this editor supports a V1 or V2 trigger.")]
+	public virtual bool IsV2
+	{
+		get => isV2; set => isV2 = value;
+	}
+
+	[DefaultValue(true), Category("Appearance"), Description("Indicates whether to show the start boundary")]
+	public virtual bool ShowStartBoundary
+	{
+		get => showStart;
+		set
 		{
-			get { return trigger; }
-			set
+			if (showStart != value)
 			{
-				onAssignment = true;
-				trigger = value;
-				schedStartDatePicker.Value = trigger.StartBoundary;
+				showStart = value;
+				panel1.Visible = showStart;
 			}
 		}
+	}
 
-		[DefaultValue(true), Category("Behavior"), Description("Indicates whether this editor supports a V1 or V2 trigger.")]
-		public virtual bool IsV2
-		{
-			get { return isV2; }
-			set { isV2 = value; }
-		}
+	public virtual bool IsTriggerValid() => true;
 
-		[DefaultValue(true), Category("Appearance"), Description("Indicates whether to show the start boundary")]
-		public virtual bool ShowStartBoundary
-		{
-			get { return showStart; }
-			set
-			{
-				if (showStart != value)
-				{
-					showStart = value;
-					panel1.Visible = showStart;
-				}
-			}
-		}
-
-		public virtual bool IsTriggerValid() => true;
-
-		private void schedStartDatePicker_ValueChanged(object sender, EventArgs e)
-		{
-			if (showStart)
-				trigger.StartBoundary = schedStartDatePicker.Value;
-		}
+	private void schedStartDatePicker_ValueChanged(object sender, EventArgs e)
+	{
+		if (showStart)
+			trigger.StartBoundary = schedStartDatePicker.Value;
 	}
 }

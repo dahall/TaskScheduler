@@ -2,50 +2,46 @@
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace Microsoft.Win32.TaskScheduler.OptionPanels
-{
-	internal
+namespace Microsoft.Win32.TaskScheduler.OptionPanels;
+
+internal
 #if !DEBUG
-	abstract
+abstract
 #endif
-	partial class OptionPanel : UserControl
+partial class OptionPanel : UserControl
+{
+	protected bool onAssignment;
+	protected TaskOptionsEditor parent;
+
+	public OptionPanel() => InitializeComponent();
+
+	[Browsable(true), DefaultValue(null), Category("Appearance"), Localizable(true), Bindable(true)]
+	public Image Image { get; set; }
+
+	[Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), EditorBrowsable(EditorBrowsableState.Never)]
+	public override string Text
 	{
-		protected bool onAssignment;
-		protected TaskOptionsEditor parent;
+		get => base.Text;
+		set => base.Text = value;
+	}
 
-		public OptionPanel()
-		{
-			InitializeComponent();
-		}
+	[Browsable(true), DefaultValue(null), Category("Appearance"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+	[Localizable(true), EditorBrowsable(EditorBrowsableState.Always), Bindable(true)]
+	public string Title { get; set; }
 
-		[Browsable(true), DefaultValue(null), Category("Appearance"), Localizable(true), Bindable(true)]
-		public Image Image { get; set; }
+	internal TaskDefinition td => parent.TaskDefinition;
 
-		[Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), EditorBrowsable(EditorBrowsableState.Never)]
-		public override string Text
-		{
-			get => base.Text;
-			set => base.Text = value;
-		}
-
-		[Browsable(true), DefaultValue((string)null), Category("Appearance"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-		[Localizable(true), EditorBrowsable(EditorBrowsableState.Always), Bindable(true)]
-		public string Title { get; set; }
-
-		internal TaskDefinition td => parent.TaskDefinition;
-
-		public void Initialize(TaskOptionsEditor editor)
-		{
-			parent = editor;
-			onAssignment = true;
-			InitializePanel();
-			onAssignment = false;
-		}
+	public void Initialize(TaskOptionsEditor editor)
+	{
+		parent = editor;
+		onAssignment = true;
+		InitializePanel();
+		onAssignment = false;
+	}
 
 #if DEBUG
-		protected virtual void InitializePanel() { }
+	protected virtual void InitializePanel() { }
 #else
-		protected abstract void InitializePanel();
+	protected abstract void InitializePanel();
 #endif
-	}
 }

@@ -4,51 +4,44 @@ using System.ComponentModel;
 using System.Data;
 using System.Windows.Forms;
 
-namespace Microsoft.Win32.TaskScheduler
+namespace Microsoft.Win32.TaskScheduler;
+
+internal partial class EventActionFilterDataEditor : Form
 {
-	internal partial class EventActionFilterDataEditor : Form
+	private readonly DataSet ds = new();
+	private readonly DataTable dt;
+
+	public EventActionFilterDataEditor()
 	{
-		private DataSet ds = new DataSet();
-		private DataTable dt;
+		InitializeComponent();
+		dt = ds.Tables.Add("Main");
+		dt.Columns.Add("Name", typeof(string));
+		dt.Columns.Add("Value", typeof(string));
+		dataGridView1.DataSource = dt;
+	}
 
-		public EventActionFilterDataEditor()
+	[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+	public IDictionary<string, string> DataItems
+	{
+		get
 		{
-			InitializeComponent();
-			dt = ds.Tables.Add("Main");
-			dt.Columns.Add("Name", typeof(string));
-			dt.Columns.Add("Value", typeof(string));
-			dataGridView1.DataSource = dt;
-		}
-
-		[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-		public IDictionary<string, string> DataItems
-		{
-			get
+			Dictionary<string, string> dict = [with(dt.Rows.Count)];
+			foreach (DataRow row in dt.Rows)
 			{
-				var dict = new Dictionary<string, string>(dt.Rows.Count);
-				foreach (DataRow row in dt.Rows)
-				{
-					var items = row.ItemArray;
-					dict.Add((string)items[0], (string)items[1]);
-				}
-				return dict;
+				object[] items = row.ItemArray;
+				dict.Add((string)items[0], (string)items[1]);
 			}
-			set
-			{
-				dt.Clear();
-				foreach (string key in value.Keys)
-					dt.Rows.Add(key, value[key]);
-			}
+			return dict;
 		}
-
-		private void okButton_Click(object sender, EventArgs e)
+		set
 		{
-			Close();
-		}
-
-		private void cancelButton_Click(object sender, EventArgs e)
-		{
-			Close();
+			dt.Clear();
+			foreach (string key in value.Keys)
+				dt.Rows.Add(key, value[key]);
 		}
 	}
+
+	private void okButton_Click(object sender, EventArgs e) => Close();
+
+	private void cancelButton_Click(object sender, EventArgs e) => Close();
 }

@@ -1,4 +1,4 @@
-﻿#if (NET20 || NET35)
+﻿#if NET20 || NET35
 namespace System.Collections.Specialized
 {
 	/// <summary>

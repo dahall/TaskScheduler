@@ -52,25 +52,25 @@
     <When Condition=" $(TargetFramework.StartsWith('net9')) ">
       <ItemGroup>
         <PackageReference Include="System.Diagnostics.EventLog" Version="9.0.23" />
-        <PackageReference Include="System.IO.Hashing" Version="9.0.23" />
+        <!--<PackageReference Include="System.IO.Hashing" Version="9.0.23" />-->
       </ItemGroup>
     </When>
     <When Condition=" $(TargetFramework.StartsWith('net8')) ">
       <ItemGroup>
         <PackageReference Include="System.Diagnostics.EventLog" Version="8.0.2" />
-        <PackageReference Include="System.IO.Hashing" Version="8.0.2" />
+        <!--<PackageReference Include="System.IO.Hashing" Version="8.0.2" />-->
       </ItemGroup>
     </When>
     <When Condition=" $(TargetFramework.StartsWith('net7')) ">
       <ItemGroup>
         <PackageReference Include="System.Diagnostics.EventLog" Version="7.0.0" />
-        <PackageReference Include="System.IO.Hashing" Version="7.0.0" />
+        <!--<PackageReference Include="System.IO.Hashing" Version="7.0.0" />-->
       </ItemGroup>
     </When>
     <When Condition=" !$(TargetFramework.StartsWith('net4')) " >
       <ItemGroup>
         <PackageReference Include="System.Diagnostics.EventLog" Version="6.0.0" />
-        <PackageReference Include="System.IO.Hashing" Version="6.0.0" />
+        <!--<PackageReference Include="System.IO.Hashing" Version="6.0.0" />-->
       </ItemGroup>
     </When>
   </Choose>
@@ -86,8 +86,5 @@
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
-  </ItemGroup>
-  <ItemGroup>
-    <PackageReference Update="Microsoft.SourceLink.GitHub" Version="11.0.101" />
   </ItemGroup>
 </Project>

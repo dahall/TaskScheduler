@@ -1,295 +1,285 @@
-﻿#if !(NET20)
+﻿#if !NET20
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.Eventing.Reader;
 using System.Linq;
 
-namespace Microsoft.Win32.TaskScheduler
+namespace Microsoft.Win32.TaskScheduler;
+
+/// <summary>
+/// Historical event information for a task.
+/// </summary>
+public sealed class CorrelatedTaskEvent
 {
 	/// <summary>
-	/// Historical event information for a task.
+	/// Status of correlated task events
 	/// </summary>
-	public sealed class CorrelatedTaskEvent
+	public enum Status
 	{
-		/// <summary>
-		/// Status of correlated task events
-		/// </summary>
-		public enum Status
-		{
-			/// <summary>Task is still running.</summary>
-			StillRunning,
-			/// <summary>Task has successfully completed.</summary>
-			Success,
-			/// <summary>Task failed to start.</summary>
-			Failure,
-			/// <summary>Task was terminated due to exceeding time for execution.</summary>
-			Terminated
-		}
-
-		/// <summary>
-		/// Type of trigger that initiated the task execution.
-		/// </summary>
-		public enum TriggerType
-		{
-			/// <summary>Scheduled time.</summary>
-			Schedule = 107,
-			/// <summary>On an event.</summary>
-			Event = 108,
-			/// <summary>When task is registered.</summary>
-			Registration = 109,
-			/// <summary>When system is idle.</summary>
-			Idle = 117,
-			/// <summary>When system boots.</summary>
-			Boot = 118,
-			/// <summary>When a user logs on.</summary>
-			Logon = 119,
-			/// <summary>When a session connects.</summary>
-			SessionConnect = 120,
-			/// <summary>When a session disconnects.</summary>
-			SessionDisconnect = 121,
-			/// <summary>When a remote session connects.</summary>
-			RemoteConnect = 122,
-			/// <summary>When a remote session disconnects.</summary>
-			RemoteDisconnect = 123,
-			/// <summary>When computer is locked.</summary>
-			WorkstationLock = 124,
-			/// <summary>When computer is unlocked.</summary>
-			WorkstationUnlock = 125
-		}
-
-		private List<EventRecord> records = new List<EventRecord>();
-
-		internal CorrelatedTaskEvent(Guid activityId, string taskName)
-		{
-			ActivityId = activityId;
-			TaskName = taskName;
-			TriggeredBy = TriggerType.Event;
-		}
-
-		/// <summary>
-		/// Gets the activity id.
-		/// </summary>
-		public Guid ActivityId
-		{
-			get; internal set;
-		}
-
-		/// <summary>
-		/// Gets the error code.
-		/// </summary>
-		public long ErrorCode { get; internal set; }
-
-		/// <summary>
-		/// Gets the underlying <see cref="EventRecord"/> instances.
-		/// </summary>
-		public IList<EventRecord> EventRecords => records;
-
-		/// <summary>
-		/// Gets the task name.
-		/// </summary>
-		public string TaskName
-		{
-			get; internal set;
-		}
-
-		/// <summary>
-		/// Gets the time started.
-		/// </summary>
-		public DateTime RunStart
-		{
-			get; internal set;
-		}
-
-		/// <summary>
-		/// Gets the time ended.
-		/// </summary>
-		public DateTime? RunEnd
-		{
-			get; internal set;
-		}
-
-		/// <summary>
-		/// Gets the result status.
-		/// </summary>
-		public Status RunResult
-		{
-			get; internal set;
-		}
-
-		/// <summary>
-		/// Gets how the task was triggered.
-		/// </summary>
-		public TriggerType TriggeredBy
-		{
-			get; internal set;
-		}
-
-		/// <summary>
-		/// Returns a <see cref="System.String"/> that represents this instance.
-		/// </summary>
-		/// <returns>
-		/// A <see cref="System.String"/> that represents this instance.
-		/// </returns>
-		public override string ToString() => TaskName + ActivityId.ToString("D");
-
-		internal void SetCompletion(int code, DateTime end)
-		{
-			RunEnd = end;
-			switch (code)
-			{
-				case 102:
-					RunResult = Status.Success;
-					break;
-				case 103:
-					RunResult = Status.Failure;
-					break;
-				case 111:
-					RunResult = Status.Terminated;
-					break;
-				default:
-					break;
-			}
-		}
+		/// <summary>Task is still running.</summary>
+		StillRunning,
+		/// <summary>Task has successfully completed.</summary>
+		Success,
+		/// <summary>Task failed to start.</summary>
+		Failure,
+		/// <summary>Task was terminated due to exceeding time for execution.</summary>
+		Terminated
 	}
 
 	/// <summary>
-	/// An enumerator over a task's history of events.
+	/// Type of trigger that initiated the task execution.
 	/// </summary>
-	public sealed class CorrelatedTaskEventEnumerator : IEnumerator<CorrelatedTaskEvent>
+	public enum TriggerType
 	{
-		private TaskEventLog log;
-		private IEnumerator<IGrouping<Guid, TaskEvent>> query;
+		/// <summary>Scheduled time.</summary>
+		Schedule = 107,
+		/// <summary>On an event.</summary>
+		Event = 108,
+		/// <summary>When task is registered.</summary>
+		Registration = 109,
+		/// <summary>When system is idle.</summary>
+		Idle = 117,
+		/// <summary>When system boots.</summary>
+		Boot = 118,
+		/// <summary>When a user logs on.</summary>
+		Logon = 119,
+		/// <summary>When a session connects.</summary>
+		SessionConnect = 120,
+		/// <summary>When a session disconnects.</summary>
+		SessionDisconnect = 121,
+		/// <summary>When a remote session connects.</summary>
+		RemoteConnect = 122,
+		/// <summary>When a remote session disconnects.</summary>
+		RemoteDisconnect = 123,
+		/// <summary>When computer is locked.</summary>
+		WorkstationLock = 124,
+		/// <summary>When computer is unlocked.</summary>
+		WorkstationUnlock = 125
+	}
 
-		internal CorrelatedTaskEventEnumerator(TaskEventLog log)
+	private readonly List<EventRecord> records = [];
+
+	internal CorrelatedTaskEvent(Guid activityId, string taskName)
+	{
+		ActivityId = activityId;
+		TaskName = taskName;
+		TriggeredBy = TriggerType.Event;
+	}
+
+	/// <summary>
+	/// Gets the activity id.
+	/// </summary>
+	public Guid ActivityId
+	{
+		get; internal set;
+	}
+
+	/// <summary>
+	/// Gets the error code.
+	/// </summary>
+	public long ErrorCode { get; internal set; }
+
+	/// <summary>
+	/// Gets the underlying <see cref="EventRecord"/> instances.
+	/// </summary>
+	public IList<EventRecord> EventRecords => records;
+
+	/// <summary>
+	/// Gets the task name.
+	/// </summary>
+	public string TaskName
+	{
+		get; internal set;
+	}
+
+	/// <summary>
+	/// Gets the time started.
+	/// </summary>
+	public DateTime RunStart
+	{
+		get; internal set;
+	}
+
+	/// <summary>
+	/// Gets the time ended.
+	/// </summary>
+	public DateTime? RunEnd
+	{
+		get; internal set;
+	}
+
+	/// <summary>
+	/// Gets the result status.
+	/// </summary>
+	public Status RunResult
+	{
+		get; internal set;
+	}
+
+	/// <summary>
+	/// Gets how the task was triggered.
+	/// </summary>
+	public TriggerType TriggeredBy
+	{
+		get; internal set;
+	}
+
+	/// <summary>
+	/// Returns a <see cref="System.String"/> that represents this instance.
+	/// </summary>
+	/// <returns>
+	/// A <see cref="System.String"/> that represents this instance.
+	/// </returns>
+	public override string ToString() => TaskName + ActivityId.ToString("D");
+
+	internal void SetCompletion(int code, DateTime end)
+	{
+		RunEnd = end;
+		switch (code)
 		{
-			this.log = log;
-			query = log.OrderBy(ev => ev).GroupBy(ev => ev.ActivityId.GetValueOrDefault(Guid.Empty), ev => ev).GetEnumerator();
+			case 102:
+				RunResult = Status.Success;
+				break;
+			case 103:
+				RunResult = Status.Failure;
+				break;
+			case 111:
+				RunResult = Status.Terminated;
+				break;
+			default:
+				break;
 		}
+	}
+}
 
-		/// <summary>
-		/// Gets the element in the collection at the current position of the enumerator.
-		/// </summary>
-		/// <returns>
-		/// The element in the collection at the current position of the enumerator.
-		///   </returns>
-		public CorrelatedTaskEvent Current
+/// <summary>
+/// An enumerator over a task's history of events.
+/// </summary>
+public sealed class CorrelatedTaskEventEnumerator : IEnumerator<CorrelatedTaskEvent>
+{
+	private TaskEventLog log;
+	private readonly IEnumerator<IGrouping<Guid, TaskEvent>> query;
+
+	internal CorrelatedTaskEventEnumerator(TaskEventLog log)
+	{
+		this.log = log;
+		query = log.OrderBy(ev => ev).GroupBy(ev => ev.ActivityId.GetValueOrDefault(Guid.Empty), ev => ev).GetEnumerator();
+	}
+
+	/// <summary>
+	/// Gets the element in the collection at the current position of the enumerator.
+	/// </summary>
+	/// <returns>
+	/// The element in the collection at the current position of the enumerator.
+	///   </returns>
+	public CorrelatedTaskEvent Current
+	{
+		get
 		{
-			get
+			CorrelatedTaskEvent ce = null;
+			foreach (TaskEvent item in query.Current)
 			{
-				CorrelatedTaskEvent ce = null;
-				foreach (var item in query.Current)
+				ce ??= new CorrelatedTaskEvent(item.ActivityId.GetValueOrDefault(), item.TaskPath);
+				ce.EventRecords.Add(item.EventRecord);
+				switch (item.EventId)
 				{
-					if (ce == null)
-						ce = new CorrelatedTaskEvent(item.ActivityId.GetValueOrDefault(), item.TaskPath);
-					ce.EventRecords.Add(item.EventRecord);
-					switch (item.EventId)
-					{
-						case 100:
-							ce.RunStart = item.TimeCreated.Value;
-							break;
-						case 102:
-						case 111:
-							ce.SetCompletion(item.EventId, item.TimeCreated.Value);
-							break;
-						case 103:
-							ce.SetCompletion(item.EventId, item.TimeCreated.Value);
-							ce.ErrorCode = Convert.ToInt64(item.EventRecord.Properties[3].Value);
-							break;
-						case 107:
-						case 108:
-						case 109:
-						case 117:
-						case 118:
-						case 119:
-						case 120:
-						case 121:
-						case 122:
-						case 123:
-						case 124:
-						case 125:
-							ce.TriggeredBy = (CorrelatedTaskEvent.TriggerType)item.EventId;
-							break;
-						default:
-							break;
-					}
+					case 100:
+						ce.RunStart = item.TimeCreated.Value;
+						break;
+					case 102:
+					case 111:
+						ce.SetCompletion(item.EventId, item.TimeCreated.Value);
+						break;
+					case 103:
+						ce.SetCompletion(item.EventId, item.TimeCreated.Value);
+						ce.ErrorCode = Convert.ToInt64(item.EventRecord.Properties[3].Value);
+						break;
+					case 107:
+					case 108:
+					case 109:
+					case 117:
+					case 118:
+					case 119:
+					case 120:
+					case 121:
+					case 122:
+					case 123:
+					case 124:
+					case 125:
+						ce.TriggeredBy = (CorrelatedTaskEvent.TriggerType)item.EventId;
+						break;
+					default:
+						break;
 				}
-				return ce;
 			}
-		}
-
-		/// <summary>
-		/// Gets the element in the collection at the current position of the enumerator.
-		/// </summary>
-		/// <returns>
-		/// The element in the collection at the current position of the enumerator.
-		///   </returns>
-		object System.Collections.IEnumerator.Current => Current;
-
-		/// <summary>
-		/// Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
-		/// </summary>
-		public void Dispose()
-		{
-			query.Dispose();
-			log = null;
-		}
-
-		/// <summary>
-		/// Advances the enumerator to the next element of the collection.
-		/// </summary>
-		/// <returns>
-		/// true if the enumerator was successfully advanced to the next element; false if the enumerator has passed the end of the collection.
-		/// </returns>
-		/// <exception cref="T:System.InvalidOperationException">
-		/// The collection was modified after the enumerator was created.
-		///   </exception>
-		public bool MoveNext() => query.MoveNext();
-
-		/// <summary>
-		/// Sets the enumerator to its initial position, which is before the first element in the collection.
-		/// </summary>
-		/// <exception cref="T:System.InvalidOperationException">
-		/// The collection was modified after the enumerator was created.
-		///   </exception>
-		public void Reset()
-		{
-			query.Reset();
+			return ce;
 		}
 	}
 
 	/// <summary>
-	/// Historical event log for a task. Only available for Windows Vista and Windows Server 2008 and later systems.
+	/// Gets the element in the collection at the current position of the enumerator.
 	/// </summary>
-	public sealed class CorrelatedTaskEventLog : IEnumerable<CorrelatedTaskEvent>
+	/// <returns>
+	/// The element in the collection at the current position of the enumerator.
+	///   </returns>
+	object System.Collections.IEnumerator.Current => Current;
+
+	/// <summary>
+	/// Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+	/// </summary>
+	public void Dispose()
 	{
-		private TaskEventLog taskLog;
-
-		/// <summary>
-		/// Initializes a new instance of the <see cref="CorrelatedTaskEventLog"/> class that looks at all task events from a specified time.
-		/// </summary>
-		/// <param name="startTime">The start time.</param>
-		/// <param name="taskName">Name of the task.</param>
-		/// <param name="machineName">Name of the machine (optional).</param>
-		public CorrelatedTaskEventLog(DateTime startTime, string taskName = null, string machineName = null)
-		{
-			taskLog = new TaskEventLog(startTime, taskName, machineName);
-		}
-
-		/// <summary>
-		/// Returns an enumerator that iterates through the collection.
-		/// </summary>
-		/// <returns>
-		/// A <see cref="T:System.Collections.Generic.IEnumerator`1"/> that can be used to iterate through the collection.
-		/// </returns>
-		public IEnumerator<CorrelatedTaskEvent> GetEnumerator() => new CorrelatedTaskEventEnumerator(taskLog);
-
-		/// <summary>
-		/// Returns an enumerator that iterates through a collection.
-		/// </summary>
-		/// <returns>
-		/// An <see cref="T:System.Collections.IEnumerator"/> object that can be used to iterate through the collection.
-		/// </returns>
-		System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+		query.Dispose();
+		log = null;
 	}
+
+	/// <summary>
+	/// Advances the enumerator to the next element of the collection.
+	/// </summary>
+	/// <returns>
+	/// true if the enumerator was successfully advanced to the next element; false if the enumerator has passed the end of the collection.
+	/// </returns>
+	/// <exception cref="T:System.InvalidOperationException">
+	/// The collection was modified after the enumerator was created.
+	///   </exception>
+	public bool MoveNext() => query.MoveNext();
+
+	/// <summary>
+	/// Sets the enumerator to its initial position, which is before the first element in the collection.
+	/// </summary>
+	/// <exception cref="T:System.InvalidOperationException">
+	/// The collection was modified after the enumerator was created.
+	///   </exception>
+	public void Reset() => query.Reset();
+}
+
+/// <summary>
+/// Historical event log for a task. Only available for Windows Vista and Windows Server 2008 and later systems.
+/// </summary>
+/// <remarks>
+/// Initializes a new instance of the <see cref="CorrelatedTaskEventLog"/> class that looks at all task events from a specified time.
+/// </remarks>
+/// <param name="startTime">The start time.</param>
+/// <param name="taskName">Name of the task.</param>
+/// <param name="machineName">Name of the machine (optional).</param>
+public sealed class CorrelatedTaskEventLog(DateTime startTime, string taskName = null, string machineName = null) : IEnumerable<CorrelatedTaskEvent>
+{
+	private readonly TaskEventLog taskLog = new(startTime, taskName, machineName);
+
+	/// <summary>
+	/// Returns an enumerator that iterates through the collection.
+	/// </summary>
+	/// <returns>
+	/// A <see cref="T:System.Collections.Generic.IEnumerator`1"/> that can be used to iterate through the collection.
+	/// </returns>
+	public IEnumerator<CorrelatedTaskEvent> GetEnumerator() => new CorrelatedTaskEventEnumerator(taskLog);
+
+	/// <summary>
+	/// Returns an enumerator that iterates through a collection.
+	/// </summary>
+	/// <returns>
+	/// An <see cref="T:System.Collections.IEnumerator"/> object that can be used to iterate through the collection.
+	/// </returns>
+	System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
 }
 #endif

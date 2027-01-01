@@ -1,49 +1,48 @@
 ﻿using System;
 using System.Runtime.InteropServices;
 
-namespace Microsoft.Win32
+namespace Microsoft.Win32;
+
+internal static partial class NativeMethods
 {
-	internal static partial class NativeMethods
+	[DllImport("user32.dll")]
+	[return: MarshalAs(UnmanagedType.Bool)]
+	public static extern bool GetComboBoxInfo(IntPtr hWnd, ref COMBOBOXINFO pcbi);
+
+	[StructLayout(LayoutKind.Sequential)]
+	public struct COMBOBOXINFO
 	{
-		[DllImport("user32.dll")]
-		[return: MarshalAs(UnmanagedType.Bool)]
-		public static extern bool GetComboBoxInfo(IntPtr hWnd, ref COMBOBOXINFO pcbi);
+		private Int32 cbSize;
+		public RECT rcItem;
+		public RECT rcButton;
+		public ComboBoxButtonState buttonState;
+		public IntPtr hwndCombo;
+		public IntPtr hwndEdit;
+		public IntPtr hwndList;
 
-		[StructLayout(LayoutKind.Sequential)]
-		public struct COMBOBOXINFO
+		public static COMBOBOXINFO FromComboBox(System.Windows.Forms.ComboBox cb)
 		{
-			private Int32 cbSize;
-			public RECT rcItem;
-			public RECT rcButton;
-			public ComboBoxButtonState buttonState;
-			public IntPtr hwndCombo;
-			public IntPtr hwndEdit;
-			public IntPtr hwndList;
+			if (!cb.IsHandleCreated)
+				throw new ArgumentException("ComboBox must have its handle created.", nameof(cb));
 
-			public static COMBOBOXINFO FromComboBox(System.Windows.Forms.ComboBox cb)
-			{
-				if (!cb.IsHandleCreated)
-					throw new ArgumentException("ComboBox must have its handle created.", nameof(cb));
-
-				var cbi = new COMBOBOXINFO() { cbSize = Marshal.SizeOf(typeof(COMBOBOXINFO)) };
-				GetComboBoxInfo(cb.Handle, ref cbi);
-				return cbi;
-			}
-
-			public bool Invisible => (buttonState & ComboBoxButtonState.Invisible) == ComboBoxButtonState.Invisible;
-
-			public bool Pressed => (buttonState & ComboBoxButtonState.Pressed) == ComboBoxButtonState.Pressed;
-
-			public System.Drawing.Rectangle ItemRectangle => rcItem;
-
-			public System.Drawing.Rectangle ButtonRectangle => rcButton;
+			COMBOBOXINFO cbi = new() { cbSize = Marshal.SizeOf(typeof(COMBOBOXINFO)) };
+			GetComboBoxInfo(cb.Handle, ref cbi);
+			return cbi;
 		}
 
-		public enum ComboBoxButtonState
-		{
-			None = 0,
-			Invisible = 0x00008000,
-			Pressed = 0x00000008
-		}
+		public bool Invisible => (buttonState & ComboBoxButtonState.Invisible) == ComboBoxButtonState.Invisible;
+
+		public bool Pressed => (buttonState & ComboBoxButtonState.Pressed) == ComboBoxButtonState.Pressed;
+
+		public System.Drawing.Rectangle ItemRectangle => rcItem;
+
+		public System.Drawing.Rectangle ButtonRectangle => rcButton;
+	}
+
+	public enum ComboBoxButtonState
+	{
+		None = 0,
+		Invisible = 0x00008000,
+		Pressed = 0x00000008
 	}
 }

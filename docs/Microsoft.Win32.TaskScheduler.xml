@@ -1326,13 +1326,21 @@
       <summary>
             Some string values of <see cref="T:Microsoft.Win32.TaskScheduler.TaskDefinition" /> properties can be set to retrieve their value from existing DLLs as a resource. This class facilitates creating those reference strings.
             </summary>
+      <param name="dllPath">The DLL path.</param>
+      <param name="resourceId">The resource identifier.</param>
+      <remarks>
+            Initializes a new instance of the <see cref="T:Microsoft.Win32.TaskScheduler.ResourceReferenceValue" /> class.
+            </remarks>
     </member>
     <member name="M:Microsoft.Win32.TaskScheduler.ResourceReferenceValue.#ctor(System.String,System.Int32)">
       <summary>
-            Initializes a new instance of the <see cref="T:Microsoft.Win32.TaskScheduler.ResourceReferenceValue" /> class.
+            Some string values of <see cref="T:Microsoft.Win32.TaskScheduler.TaskDefinition" /> properties can be set to retrieve their value from existing DLLs as a resource. This class facilitates creating those reference strings.
             </summary>
       <param name="dllPath">The DLL path.</param>
       <param name="resourceId">The resource identifier.</param>
+      <remarks>
+            Initializes a new instance of the <see cref="T:Microsoft.Win32.TaskScheduler.ResourceReferenceValue" /> class.
+            </remarks>
     </member>
     <member name="M:Microsoft.Win32.TaskScheduler.ResourceReferenceValue.GetResolvedString">
       <summary>
@@ -1996,7 +2004,7 @@
         <para>
              The parameters used as values in the task actions. A maximum of 32 parameters can be supplied. To run a task with no parameters,
              call this method without any values (e.g.
-             <code>Run()</code>
+             <code language="cs">Run()</code>
              ).
              </para>
         <para>
@@ -2041,7 +2049,7 @@
         <para>
              The parameters used as values in the task actions. A maximum of 32 parameters can be supplied. To run a task with no parameters,
              call this method without any values (e.g.
-             <code>RunEx(0, 0, "MyUserName")</code>
+             <code language="cs">RunEx(0, 0, "MyUserName")</code>
              ).
              </para>
         <para>
@@ -2281,6 +2289,11 @@
       <summary>
             The task is compatible with Task Scheduler 2.3 (Windows® 10, Windows Server™ 2016).
             <para>Changes from V2_2:</para><list type="bullet"><item>None published.</item></list></summary>
+    </member>
+    <member name="F:Microsoft.Win32.TaskScheduler.TaskCompatibility.V2_4">
+      <summary>
+            The task is compatible with Task Scheduler 2.4 (Windows® 10 Version 1703, Windows Server™ 2016 Version 1703)
+            <para>Changes from V2_3:</para><list type="bullet"><item>None published.</item></list></summary>
     </member>
     <member name="T:Microsoft.Win32.TaskScheduler.TaskCompatibilityEntry">
       <summary>Contains information about the compatibility of the current configuration with a specified version.</summary>
@@ -4434,7 +4447,7 @@
       <summary>Task Scheduler 2.3 (Windows® 10, Windows Server™ 2016).</summary>
     </member>
     <member name="F:Microsoft.Win32.TaskScheduler.TaskServiceVersion.V1_6">
-      <summary>Task Scheduler 2.3 (Windows® 10, Windows Server™ 2016 post build 1703).</summary>
+      <summary>Task Scheduler 2.4 (Windows® 10, Windows Server™ 2016 post build 1703).</summary>
     </member>
     <member name="T:Microsoft.Win32.TaskScheduler.TaskSessionStateChangeType">
       <summary>
@@ -4825,7 +4838,7 @@
             This section borrows liberally from the site http://www.nncron.ru/help/EN/working/cron-format.htm. The cron format consists of five fields separated
             by white spaces:
             </para>
-        <code>
+        <code language="cs">
               &lt;Minute&gt; &lt;Hour&gt; &lt;Day_of_the_Month&gt; &lt;Month_of_the_Year&gt; &lt;Day_of_the_Week&gt;
             </code>
         <para>Each item has bounds as defined by the following:</para>
@@ -5199,13 +5212,22 @@
             Represents a wildcard running on the
             <see cref="N:System.Text.RegularExpressions" /> engine.
             </summary>
+      <param name="pattern">The wildcard pattern to match.</param>
+      <param name="options">A combination of one or more <see cref="T:System.Text.RegularExpressions.RegexOptions" />.</param>
+      <remarks>
+            Initializes a wildcard with the given search pattern and options.
+            </remarks>
     </member>
     <member name="M:Microsoft.Win32.TaskScheduler.Wildcard.#ctor(System.String,System.Text.RegularExpressions.RegexOptions)">
       <summary>
-            Initializes a wildcard with the given search pattern and options.
+            Represents a wildcard running on the
+            <see cref="N:System.Text.RegularExpressions" /> engine.
             </summary>
       <param name="pattern">The wildcard pattern to match.</param>
       <param name="options">A combination of one or more <see cref="T:System.Text.RegularExpressions.RegexOptions" />.</param>
+      <remarks>
+            Initializes a wildcard with the given search pattern and options.
+            </remarks>
     </member>
     <member name="M:Microsoft.Win32.TaskScheduler.Wildcard.WildcardToRegex(System.String)">
       <summary>

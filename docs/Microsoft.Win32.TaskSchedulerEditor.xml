@@ -345,14 +345,23 @@
       <summary>
             Historical event log for a task. Only available for Windows Vista and Windows Server 2008 and later systems.
             </summary>
+      <param name="startTime">The start time.</param>
+      <param name="taskName">Name of the task.</param>
+      <param name="machineName">Name of the machine (optional).</param>
+      <remarks>
+            Initializes a new instance of the <see cref="T:Microsoft.Win32.TaskScheduler.CorrelatedTaskEventLog" /> class that looks at all task events from a specified time.
+            </remarks>
     </member>
     <member name="M:Microsoft.Win32.TaskScheduler.CorrelatedTaskEventLog.#ctor(System.DateTime,System.String,System.String)">
       <summary>
-            Initializes a new instance of the <see cref="T:Microsoft.Win32.TaskScheduler.CorrelatedTaskEventLog" /> class that looks at all task events from a specified time.
+            Historical event log for a task. Only available for Windows Vista and Windows Server 2008 and later systems.
             </summary>
       <param name="startTime">The start time.</param>
       <param name="taskName">Name of the task.</param>
       <param name="machineName">Name of the machine (optional).</param>
+      <remarks>
+            Initializes a new instance of the <see cref="T:Microsoft.Win32.TaskScheduler.CorrelatedTaskEventLog" /> class that looks at all task events from a specified time.
+            </remarks>
     </member>
     <member name="M:Microsoft.Win32.TaskScheduler.CorrelatedTaskEventLog.GetEnumerator">
       <summary>
@@ -2218,12 +2227,17 @@
     </member>
     <member name="T:Microsoft.Win32.TaskScheduler.TextValueItem`1">
       <summary>A generic text/value class.</summary>
-      <typeparam name="T">Any object type.</typeparam>
-    </member>
-    <member name="M:Microsoft.Win32.TaskScheduler.TextValueItem`1.#ctor(System.String,`0)">
-      <summary>Initializes a new instance of the <see cref="T:Microsoft.Win32.TaskScheduler.TextValueItem`1" /> class.</summary>
       <param name="text">The text.</param>
       <param name="value">The value.</param>
+      <typeparam name="T">Any object type.</typeparam>
+      <remarks>Initializes a new instance of the <see cref="T:Microsoft.Win32.TaskScheduler.TextValueItem`1" /> class.</remarks>
+    </member>
+    <member name="M:Microsoft.Win32.TaskScheduler.TextValueItem`1.#ctor(System.String,`0)">
+      <summary>A generic text/value class.</summary>
+      <param name="text">The text.</param>
+      <param name="value">The value.</param>
+      <typeparam name="T">Any object type.</typeparam>
+      <remarks>Initializes a new instance of the <see cref="T:Microsoft.Win32.TaskScheduler.TextValueItem`1" /> class.</remarks>
     </member>
     <member name="M:Microsoft.Win32.TaskScheduler.TextValueItem`1.#ctor(`0)">
       <summary>Initializes a new instance of the <see cref="T:Microsoft.Win32.TaskScheduler.TextValueItem`1" /> class.</summary>

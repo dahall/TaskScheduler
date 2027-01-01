@@ -2,55 +2,42 @@
 using System;
 using System.Windows.Forms;
 
-namespace TaskSchedulerMockup
+namespace TaskSchedulerMockup;
+
+public partial class RunningTasksDlg : Form
 {
-	public partial class RunningTasksDlg : Form
+	readonly TaskService ts;
+
+	public RunningTasksDlg(TaskService ts)
 	{
-		TaskService ts;
+		InitializeComponent();
+		this.ts = ts;
+	}
 
-		public RunningTasksDlg(TaskService ts)
-		{
-			InitializeComponent();
-			this.ts = ts;
-		}
+	private void listView1_ItemSelectionChanged(object sender, ListViewItemSelectionChangedEventArgs e) => endTaskBtn.Enabled = listView1.SelectedIndices.Count > 0;
 
-		private void listView1_ItemSelectionChanged(object sender, ListViewItemSelectionChangedEventArgs e)
+	private void endTaskBtn_Click(object sender, EventArgs e)
+	{
+		if (listView1.SelectedIndices.Count > 0)
 		{
-			endTaskBtn.Enabled = (listView1.SelectedIndices.Count > 0);
-		}
-
-		private void endTaskBtn_Click(object sender, EventArgs e)
-		{
-			if (listView1.SelectedIndices.Count > 0)
-			{
-				((RunningTask)listView1.SelectedItems[0].Tag).Stop();
-				Initialize();
-			}
-		}
-
-		private void refreshBtn_Click(object sender, EventArgs e)
-		{
+			((RunningTask)listView1.SelectedItems[0].Tag).Stop();
 			Initialize();
 		}
+	}
 
-		private void closeBtn_Click(object sender, EventArgs e)
-		{
-			Close();
-		}
+	private void refreshBtn_Click(object sender, EventArgs e) => Initialize();
 
-		private void RunningTasksDlg_Load(object sender, EventArgs e)
-		{
-			Initialize();
-		}
+	private void closeBtn_Click(object sender, EventArgs e) => Close();
 
-		private void Initialize()
+	private void RunningTasksDlg_Load(object sender, EventArgs e) => Initialize();
+
+	private void Initialize()
+	{
+		listView1.Items.Clear();
+		foreach (RunningTask t in ts.GetRunningTasks())
 		{
-			listView1.Items.Clear();
-			foreach (var t in ts.GetRunningTasks())
-			{
-				TimeSpan2 dur = DateTime.Now - t.LastRunTime;
-				listView1.Items.Add(new ListViewItem(new string[] { t.Name, t.LastRunTime.ToString("G"), dur.ToString("[%d_@d],[%h_@h],[%m_@m],[%s_@s]"), t.CurrentAction, t.Path }) { Tag = t });
-			}
+			TimeSpan2 dur = DateTime.Now - t.LastRunTime;
+			listView1.Items.Add(new ListViewItem([t.Name, t.LastRunTime.ToString("G"), dur.ToString("[%d_@d],[%h_@h],[%m_@m],[%s_@s]"), t.CurrentAction, t.Path]) { Tag = t });
 		}
 	}
 }

@@ -1,4 +1,4 @@
-#if (NET20)
+#if NET20
 using System.Collections;
 using System.Collections.Generic;
 
