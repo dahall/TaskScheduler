@@ -47,7 +47,9 @@ jobs:
     - name: Build
       working-directory: ${{env.GITHUB_WORKSPACE}}
      run: |
+       $shfbRoot = Join-Path $env:USERPROFILE ".nuget\packages\ewsoftware.shfb\2024.3.8\tools"
        msbuild /m /verbosity:quiet /t:build /p:RunAnalyzersDuringBuild=false 
+       /p:SHFBROOT="$shfbRoot" /p:AlwaysLoadProject=True 
        /p:Configuration=${{env.BUILD_CONFIGURATION}} ${{env.SOLUTION_FILE_PATH}}
 
     - name: Publish staging packages
