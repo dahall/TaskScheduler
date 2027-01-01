@@ -23,15 +23,18 @@ jobs:
   build:
     runs-on: windows-latest
 
+    permissions:
+      id-token: write  # enable GitHub OIDC token issuance for this job
+    
     steps:
     - name: Setup MSBuild
       uses: microsoft/setup-msbuild@v3
 
     - name: NuGet login
-      id: nuget-login
+      id: login
       uses: NuGet/login@v1
       with:
-        user: ${{ secrets.NUGET_USER }}
+        user: ${{secrets.NUGET_USER}}
 
     - name: Clear NuGet cache
       run: nuget locals all -clear
