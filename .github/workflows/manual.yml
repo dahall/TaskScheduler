@@ -17,6 +17,7 @@ env:
 
 permissions:
   contents: read
+  id-token: write  # enable GitHub OIDC token issuance for this job
 
 jobs:
   build:
