@@ -54,5 +54,5 @@ jobs:
     - name: Publish staging packages
       working-directory: ${{env.GITHUB_WORKSPACE}}
       shell: pwsh
-      run: Get-ChildItem ${{env.SOLUTION_PATH}} -Include "*.nupkg" -Recurse | ForEach-Object -Process {
+      run: Get-ChildItem ${{env.SOLUTION_PATH}} -Include "Task*.nupkg" -Recurse | ForEach-Object -Process {
         dotnet nuget push $_.FullName -k ${{env.STAGING_AUTH_TOKEN}} -s ${{env.STAGING_REPO}} }
