@@ -30,12 +30,6 @@ jobs:
     - name: Setup MSBuild
       uses: microsoft/setup-msbuild@v3
 
-    - name: NuGet login
-      id: login
-      uses: NuGet/login@v1
-      with:
-        user: ${{secrets.NUGET_USER}}
-
     - name: Clear NuGet cache
       run: nuget locals all -clear
 
@@ -58,6 +52,12 @@ jobs:
       run: Get-ChildItem ${{env.SOLUTION_PATH}} -Include "Task*.nupkg" -Recurse | ForEach-Object -Process {
         dotnet nuget push $_.FullName -k ${{env.STAGING_AUTH_TOKEN}} -s ${{env.STAGING_REPO}} }
       
+    - name: NuGet login
+      id: login
+      uses: NuGet/login@v1
+      with:
+        user: ${{secrets.NUGET_USER}}
+
     - name: Publish production packages
       if: startsWith(github.ref, 'refs/tags/')
       shell: pwsh
