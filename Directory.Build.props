@@ -16,6 +16,7 @@
     <RepositoryType>Git</RepositoryType>
     <Version>2.12.3</Version>
     <SignAssembly>True</SignAssembly>
+    <IsTrimmable>false</IsTrimmable>
     <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)Microsoft.Windows.TaskScheduler.snk</AssemblyOriginatorKeyFile>
     <NoWarn>$(NoWarn);NETSDK1138;SYSLIB0003;SYSLIB1045;SYSLIB0004;SYSLIB0011;SYSLIB0051;SYSLIB1054;CA1510;CA2263;CS0672;NU1701;IDE0130;IDE1006;</NoWarn>
   </PropertyGroup>
@@ -24,16 +25,20 @@
   </PropertyGroup>
   <!-- BEGIN: Source Link configuration. -->
   <PropertyGroup>
-    <IncludeSymbols>true</IncludeSymbols>
-    <EmbedAllSources>true</EmbedAllSources>
+    <DebugType>embedded</DebugType>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+
+    <!--<EmbedAllSources>true</EmbedAllSources>
+    <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <CIBuild Condition="'$(CIBUILD)' == ''">false</CIBuild>
     <ContinuousIntegrationBuild>$(CIBUILD)</ContinuousIntegrationBuild>
-    <DeterministicSourcePaths>$(CIBUILD)</DeterministicSourcePaths>
+    <DeterministicSourcePaths>$(CIBUILD)</DeterministicSourcePaths>-->
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Condition="!$(MSBuildProjectDirectory.Contains('UnitTests'))" Include="Microsoft.SourceLink.GitHub" Version="10.0.0" PrivateAssets="All" />
+    <PackageReference Condition="!$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))" Include="Microsoft.SourceLink.GitHub" Version="1.1.1" PrivateAssets="All" />
     <SourceRoot Include="$(MSBuildThisFileDirectory)/" />
   </ItemGroup>
   <!-- END: Source Link configuration. -->
