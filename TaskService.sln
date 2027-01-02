@@ -169,7 +169,6 @@ Global
 		{DE4DC8A8-9008-4769-A7C2-F52F4F733944}.Release|ARM.ActiveCfg = Release|Any CPU
 		{DE4DC8A8-9008-4769-A7C2-F52F4F733944}.Release|ARM.Build.0 = Release|Any CPU
 		{DE4DC8A8-9008-4769-A7C2-F52F4F733944}.Release|Mixed Platforms.ActiveCfg = Release|Any CPU
-		{DE4DC8A8-9008-4769-A7C2-F52F4F733944}.Release|Mixed Platforms.Build.0 = Release|Any CPU
 		{DE4DC8A8-9008-4769-A7C2-F52F4F733944}.Release|x64.ActiveCfg = Release|Any CPU
 		{DE4DC8A8-9008-4769-A7C2-F52F4F733944}.Release|x64.Build.0 = Release|Any CPU
 		{DE4DC8A8-9008-4769-A7C2-F52F4F733944}.Release|x86.ActiveCfg = Release|Any CPU
