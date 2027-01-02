@@ -18,14 +18,12 @@ env:
 permissions:
   contents: read
   pages: write
+  id-token: write  # enable GitHub OIDC token issuance for this job
 
 jobs:
   build:
     runs-on: windows-latest
 
-    permissions:
-      id-token: write  # enable GitHub OIDC token issuance for this job
-    
     steps:
     - name: Setup MSBuild
       uses: microsoft/setup-msbuild@v3
@@ -46,6 +44,22 @@ jobs:
       run: msbuild ${{env.SOLUTION_FILE_PATH}} /m /verbosity:quiet /t:build /p:RunAnalyzersDuringBuild=false 
         /p:AlwaysLoadProject=True /p:Configuration=${{env.BUILD_CONFIGURATION}} /p:RestorePackagesConfig=true
 
+    - name: Setup Pages
+      uses: actions/configure-pages@v5
+
+    - name: Upload Pages artifact
+      uses: actions/upload-pages-artifact@v4
+      with:
+        path: './docs'
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: windows-latest
+    needs: build
+
+    steps:
     - name: Publish staging packages
       working-directory: ${{env.GITHUB_WORKSPACE}}
       shell: pwsh
@@ -63,14 +77,6 @@ jobs:
       shell: pwsh
       run: Get-ChildItem ${{env.SOLUTION_PATH}} -Include "Task*.nupkg" -Recurse | ForEach-Object -Process {
           dotnet nuget push $_.FullName -s ${{env.PROD_REPO}} --skip-duplicate -k "${{ steps.login.outputs.NUGET_API_KEY }}" }
-
-    - name: Setup Pages
-      uses: actions/configure-pages@v5
-
-    - name: Upload Pages artifact
-      uses: actions/upload-pages-artifact@v4
-      with:
-        path: './docs'
 
     - name: Deploy to GitHub Pages
       id: deployment
